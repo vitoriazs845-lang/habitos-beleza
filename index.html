@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hábitos de beleza</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a8326b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="Checklist diário de hábitos de beleza e autocuidado (skincare de manhã e à noite, cabelo, hidratação). Marque o que fez hoje, veja a sequência de dias seguidos e a semana em bolinhas. Parecido com um habit tracker.">
+<style>
+:root{--bg:#faf6f7;--card:#fff;--ink:#2a2226;--mute:#7b6e74;--line:#eadfe3;--accent:#a8326b;--accent-ink:#fff;--good:#1c7c4d;--chip:#f3e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#171214;--card:#221a1e;--ink:#f3eaee;--mute:#a99ba2;--line:#3a2d33;--accent:#e06aa3;--accent-ink:#1a0f14;--good:#6fd69b;--chip:#33262c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:18px 14px 60px}
+h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:2px 0 0}
+.banner{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--chip);font-size:.88rem;display:none}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.nav b{font-size:1.05rem;text-transform:capitalize}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.prog .bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:8px}
+.prog .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.prog p{margin:0;display:flex;justify-content:space-between}
+</style>
+<div class="wrap">
+  <h1>Hábitos de beleza</h1>
+  <p class="sub">Skincare, cabelo e autocuidado, um dia de cada vez.</p>
+  <div class="banner" id="banner"></div>
+  <div class="nav"><button id="prev" aria-label="Dia anterior">←</button><b id="dlabel"></b><button id="next" aria-label="Próximo dia">→</button></div>
+  <div class="prog" id="prog"></div>
+
+<style>
+.sec{margin:16px 0 6px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item.done{opacity:.75}
+.item.done .nm{text-decoration:line-through}
+.chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--accent);background:transparent;padding:0;display:grid;place-items:center;color:var(--accent-ink);font-size:1rem;line-height:1}
+.chk[aria-pressed=true]{background:var(--accent)}
+.mid{flex:1;min-width:0}
+.nm{overflow-wrap:anywhere}
+.meta{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--mute);margin-top:3px}
+.dots{display:flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.off{border:none;background:var(--line);height:2px;border-radius:2px;margin-top:4px;width:7px}
+.x{border:none;background:none;color:var(--mute);padding:4px 8px}
+.empty{text-align:center;color:var(--mute);padding:28px 10px;border:1px dashed var(--line);border-radius:16px}
+details.other summary{cursor:pointer;color:var(--mute);margin:16px 0 8px;font-size:.85rem}
+details.add{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-top:18px}
+details.add summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--accent)}
+form{display:grid;gap:10px;padding-bottom:14px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mute);gap:4px}
+input[type=text],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:40px;height:40px;padding:0;border-radius:50%}
+.days button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+</style>
+  <div id="list"></div>
+  <details class="add" id="addBox">
+    <summary>+ Novo hábito</summary>
+    <form id="addForm">
+      <label>Hábito<input type="text" name="name" required maxlength="80" placeholder="Ex.: Máscara de hidratação no cabelo"></label>
+      <label>Quando<select name="period"><option value="manha">Manhã</option><option value="noite">Noite</option><option value="qualquer">Qualquer hora</option></select></label>
+      <div><span class="sub" style="font-size:.8rem">Dias da semana</span><div class="days" id="dayPick"></div></div>
+      <div><button class="primary" type="submit">Adicionar</button></div>
+    </form>
+  </details>
+  <details class="add" style="margin-top:10px">
+    <summary style="color:var(--ink)">Backup dos dados</summary>
+    <div style="padding-bottom:14px;display:grid;gap:8px">
+      <p class="sub" style="font-size:.85rem;margin:0">Seus hábitos ficam salvos neste navegador. Exporte um backup de vez em quando e importe se trocar de aparelho ou limpar os dados.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="exp">Exportar backup</button><button type="button" id="imp">Importar backup</button></div>
+      <input type="file" id="impf" accept="application/json,.json" hidden>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+const DN=["D","S","T","Q","Q","S","S"];
+const PER=[["manha","Manhã"],["noite","Noite"],["qualquer","Durante o dia"]];
+const SUG=[
+ ["Lavar o rosto","manha",[0,1,2,3,4,5,6]],["Protetor solar","manha",[0,1,2,3,4,5,6]],["Hidratante no rosto","manha",[0,1,2,3,4,5,6]],
+ ["Demaquilar e limpar o rosto","noite",[0,1,2,3,4,5,6]],["Sérum ou ativo","noite",[1,3,5]],
+ ["Máscara de hidratação no cabelo","qualquer",[0]],["Beber água","qualquer",[0,1,2,3,4,5,6]]];
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function h(t,a,...c){const e=document.createElement(t);for(const k in (a||{})){if(k==="class")e.className=a[k];else if(k.startsWith("on"))e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k])}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e}
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const todayD=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+
+let db=null,mode="loading",habits=[],view=todayD(),pending=false;
+const LS="habitos-beleza";
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(habits))}catch(e){}};
+function toast(m){const b=$("banner");b.textContent=m;b.style.display="block"}
+async function persist(x){if(mode==="db"){try{await db.doc("habits/"+x.id).set(x)}catch(e){toast("Não consegui salvar na nuvem.")}}else lsSave()}
+async function removeH(x){habits=habits.filter(y=>y.id!==x.id);if(mode==="db"){try{await db.doc("habits/"+x.id).delete()}catch(e){}}else lsSave();render()}
+
+const sched=(x,d)=>(x.days||[]).includes(d.getDay());
+function streak(x){
+  let n=0,d=todayD();
+  for(let i=0;i<400;i++,d=addDays(d,-1)){
+    if(!sched(x,d))continue;
+    if((x.done||{})[key(d)])n++;else if(i===0)continue;else break;
+  }
+  return n;
+}
+function week(x){
+  const out=[];
+  for(let i=6;i>=0;i--){const d=addDays(todayD(),-i);
+    out.push(h("i",{class:!sched(x,d)?"off":(x.done||{})[key(d)]?"on":"",title:d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit"})}))}
+  return h("div",{class:"dots","aria-hidden":"true"},out);
+}
+function toggle(x,k){x.done=x.done||{};if(x.done[k])delete x.done[k];else x.done[k]=1;persist(x);render()}
+
+function row(x){
+  const k=key(view),on=!!(x.done||{})[k],s=streak(x);
+  const btn=h("button",{class:"chk","aria-pressed":String(on),"aria-label":(on?"Desmarcar ":"Marcar ")+x.name,onclick:()=>toggle(x,k)},on?"✓":"");
+  const del=h("button",{class:"x","aria-label":"Remover "+x.name,title:"Remover",onclick:()=>{if(x._arm)removeH(x);else{x._arm=true;setTimeout(()=>{x._arm=false;render()},3000);render()}}},x._arm?"Confirmar?":"✕");
+  return h("div",{class:"item"+(on?" done":"")},btn,
+    h("div",{class:"mid"},h("div",{class:"nm"},x.name),h("div",{class:"meta"},week(x),s>0?h("span",{},"🔥 "+s+(s===1?" dia":" dias")):null)),del);
+}
+
+function render(){
+  const isToday=key(view)===key(todayD());
+  $("dlabel").textContent=isToday?"Hoje":view.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+  $("next").disabled=isToday;
+  const k=key(view);
+  const todayList=habits.filter(x=>sched(x,view));
+  const total=todayList.length,done=todayList.filter(x=>(x.done||{})[k]).length;
+  $("prog").replaceChildren(
+    h("p",{},h("span",{},total?(done===total?"Tudo feito 🎉":"Progresso do dia"):"Nada agendado"),h("b",{},done+"/"+total)),
+    h("div",{class:"bar"},h("i",{style:"width:"+(total?Math.round(done/total*100):0)+"%"})));
+  const out=[];
+  if(mode==="loading")out.push(h("div",{class:"empty"},"Carregando…"));
+  else if(!habits.length){
+    out.push(h("div",{class:"empty"},h("p",{style:"margin:0 0 12px"},"Você ainda não tem hábitos."),
+      h("button",{class:"primary",onclick:addSug},"Começar com sugestões de skincare e cabelo")));
+  }else{
+    PER.forEach(([p,label])=>{const l=todayList.filter(x=>x.period===p);if(l.length){out.push(h("div",{class:"sec"},label));l.forEach(x=>out.push(row(x)))}});
+    const rest=habits.filter(x=>!sched(x,view));
+    if(rest.length)out.push(h("details",{class:"other"},h("summary",{},"Não é desse dia ("+rest.length+")"),rest.map(row)));
+  }
+  $("list").replaceChildren(...out);
+}
+async function addSug(){
+  const list=SUG.map(([name,period,days])=>({id:uid(),name,period,days,done:{},created:new Date().toISOString()}));
+  habits=habits.concat(list);render();
+  if(mode==="db"){for(const x of list){await persist(x)}}else lsSave();
+}
+
+const picked=new Set([0,1,2,3,4,5,6]);
+function drawPick(){$("dayPick").replaceChildren(...DN.map((n,i)=>h("button",{type:"button","aria-pressed":String(picked.has(i)),"aria-label":["domingo","segunda","terça","quarta","quinta","sexta","sábado"][i],onclick:()=>{picked.has(i)?picked.delete(i):picked.add(i);drawPick()}},n)))}
+drawPick();
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  if(!picked.size){toast("Escolha pelo menos um dia da semana.");return}
+  const x={id:uid(),name:String(f.get("name")).trim(),period:f.get("period"),days:[...picked].sort(),done:{},created:new Date().toISOString()};
+  habits.push(x);persist(x);e.target.reset();picked.clear();[0,1,2,3,4,5,6].forEach(i=>picked.add(i));drawPick();$("addBox").open=false;render();
+});
+$("prev").addEventListener("click",()=>{view=addDays(view,-1);render()});
+$("next").addEventListener("click",()=>{if(key(view)!==key(todayD())){view=addDays(view,1);render()}});
+
+$("exp").addEventListener("click",()=>{
+  const b=new Blob([JSON.stringify(habits,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="habitos-beleza-backup.json";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$("imp").addEventListener("click",()=>$("impf").click());
+$("impf").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const arr=JSON.parse(await f.text());
+    if(!Array.isArray(arr))throw 0;
+    const ok=arr.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&Array.isArray(x.days)).map(x=>({id:x.id,name:x.name.slice(0,80),period:["manha","noite","qualquer"].includes(x.period)?x.period:"qualquer",days:x.days.filter(n=>Number.isInteger(n)&&n>=0&&n<=6),done:(x.done&&typeof x.done==="object")?x.done:{},created:x.created||new Date().toISOString()}));
+    const ids=new Set(ok.map(x=>x.id));
+    habits=habits.filter(x=>!ids.has(x.id)).concat(ok);
+    lsSave();render();toast(ok.length+" hábitos importados.");
+  }catch(err){toast("Esse arquivo não parece um backup válido.")}
+  e.target.value="";
+});
+async function init(){
+  render();
+  let done=false;
+  function fallback(){if(done)return;done=true;mode="local";habits=lsLoad();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}render()}
+  const timer=setTimeout(fallback,8000);
+  try{
+    db=(typeof claude!=="undefined")?await claude.use("db"):null;
+    if(!db){clearTimeout(timer);fallback();return}
+    db.collection("habits").onSnapshot(snap=>{
+      clearTimeout(timer);done=true;mode="db";
+      habits=snap.docs.map(d=>({id:d.id,...d.data()}));
+      render();
+    },()=>{clearTimeout(timer);fallback()});
+  }catch(e){clearTimeout(timer);fallback()}
+}
+init();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>
